@@ -142,7 +142,7 @@ class CoinsnapApiWebhook {
         $storedWebhook = self::getStored();
         $isWebhook = false;
 
-        foreach ($whClient->getWebhooks($storeId) as $webhook) {
+        foreach (self::listWebhooks($whClient, $apiUrl, $storeId) as $webhook) {
             if (strpos( $webhook->getData()['url'], WC()->api_request_url( 'coinsnap' ) ) === false) {
                 continue;
             }
@@ -159,6 +159,21 @@ class CoinsnapApiWebhook {
         }
 
         return $isWebhook;
+    }
+
+    // Coinsnap answers the webhook list of a store without webhooks with 400 {"message":"No webhooks found."},
+    // not with an empty list. Only that reply means "no webhooks"; every other error stays an error.
+    private static function listWebhooks(Webhook $whClient, string $apiUrl, string $storeId): array {
+        try {
+            return $whClient->getWebhooks($storeId);
+        } catch (\Coinsnap\Exception\RequestException $e) {
+            $body = method_exists($e, 'getResponseBody') ? (string) $e->getResponseBody() : '';
+            $isCoinsnap = rtrim($apiUrl, '/') === rtrim(COINSNAP_SERVER_URL, '/');
+            if ($isCoinsnap && (int) $e->getCode() === 400 && stripos($body . ' ' . $e->getMessage(), 'No webhooks found') !== false) {
+                return [];
+            }
+            throw $e;
+        }
     }
 
 	/**
