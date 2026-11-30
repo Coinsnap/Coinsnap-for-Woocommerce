@@ -30,12 +30,15 @@ class Invoice extends AbstractClient{
         $url = 'https://api.coingecko.com/api/v3/exchange_rates';
         $headers = [];
         $method = 'GET';
-        $response = $this->getHttpClient()->request($method, $url, $headers);
-        
-        if ($response->getStatus() === 200) {
-            $body = json_decode($response->getBody(), true, 512, JSON_THROW_ON_ERROR);
+        // One try, and a rates service that is down or answers nonsense is a result, never a fatal error.
+        try {
+            $response = $this->getHttpClient()->request($method, $url, $headers);
+            $body = ($response->getStatus() === 200) ? json_decode($response->getBody(), true, 512, JSON_THROW_ON_ERROR) : null;
         }
-        else {
+        catch (\Throwable $e) {
+            $body = null;
+        }
+        if (!is_array($body)) {
             return array('result' => false, 'error' => 'ratesLoadingError');
         }
         
@@ -48,6 +51,10 @@ class Invoice extends AbstractClient{
     
     public function checkPaymentData($amount,$currency,$provider = 'coinsnap',$mode = 'invoice'): array {
         
+        // Coinsnap converts the amount itself, so its check needs no exchange rates:
+        // a rates service that is down or rate-limited must not block Coinsnap payments.
+        $rate = null;
+        if($provider !== 'coinsnap'){
         $btcPayCurrencies = $this->loadExchangeRates();
             
         if(!$btcPayCurrencies['result']){
@@ -59,6 +66,7 @@ class Invoice extends AbstractClient{
             }
             
             $rate = 1/$btcPayCurrencies['data'][strtolower($currency)]['value'];
+        }
                 
         
         if($provider === 'bitcoin' || $provider === 'lightning'){
