@@ -257,7 +257,9 @@ class GlobalSettings extends \WC_Settings_Page {
                             }
                             else {
 				$messageWebhookError = __( 'Could not register a new webhook on the store.','coinsnap-for-woocommerce' );
-				Notice::addNotice('error', $messageWebhookError );
+				// Why the server refused it, e.g. "Webhook URL must be a valid HTTPS URL."
+				$webhookReason = CoinsnapApiWebhook::$lastError;
+				Notice::addNotice('error', $messageWebhookError . ($webhookReason !== '' ? ' ' . esc_html($webhookReason) : '') );
 				Logger::debug($messageWebhookError, true);
                             }
 			}
@@ -272,8 +274,9 @@ class GlobalSettings extends \WC_Settings_Page {
                         
                 catch ( \Throwable $e ) {
                     // Show a generic message; the raw API error (URL, response body) goes to the log only.
-                    Notice::addNotice('error', __( 'Could not connect with this API key. Please check the server URL, store ID and API key.', 'coinsnap-for-woocommerce' ) );
-                    Logger::debug('Saving GlobalSettings: API error: ' . $e->getMessage(), true);
+                    // The generic message plus the server's status and reason; the raw error (URL, response body) is not shown.
+                    Notice::addNotice('error', __( 'Could not connect with this API key. Please check the server URL, store ID and API key.', 'coinsnap-for-woocommerce' ) . ' (' . esc_html(CoinsnapApiHelper::apiErrorText($e)) . ')' );
+                    Logger::debug('Saving GlobalSettings: API error: ' . $e->getMessage() . ' ' . CoinsnapApiHelper::apiReason($e), true);
 		}
             }
         }

@@ -309,7 +309,7 @@ class CoinsnapWCPlugin {
                     }
                 }
             }
-            catch (Exception $e) {
+            catch (\Throwable $e) {
                 Logger::debug($e->getMessage());
                 $response = [
                         'result' => false,
@@ -319,7 +319,13 @@ class CoinsnapWCPlugin {
             }
         }
         else {
-            $checkInvoice = $client->checkPaymentData(0,$currency,'coinsnap','calculation');
+            try {
+                $checkInvoice = $client->checkPaymentData(0,$currency,'coinsnap','calculation');
+            }
+            catch (\Throwable $e) {
+                // Never a fatal error in the status line (an older library copy of another Coinsnap plugin may load rates here).
+                Logger::debug($e->getMessage());
+            }
         }
         
         if(isset($checkInvoice) && $checkInvoice['result']){
@@ -354,13 +360,14 @@ class CoinsnapWCPlugin {
 
                 $webhook = CoinsnapApiWebhook::registerWebhook($apiHelper->url,$apiHelper->apiKey,$apiHelper->storeId);
                 $response['result'] = (bool)$webhook;
-                $response['message'] = $webhook ? $_message_connected.' ('.$connectionData.')' : $_message_disconnected.' (Webhook)';
+                $webhookReason = CoinsnapApiWebhook::$lastError;
+                $response['message'] = $webhook ? $_message_connected.' ('.$connectionData.')' : $_message_disconnected.' (Webhook'.($webhookReason !== '' ? ': '.esc_html($webhookReason) : '').')';
                 $response['display'] = get_option('coinsnap_connection_status_display');
             }
             catch (\Throwable $e) {
                 // Includes a failed webhook lookup; no new webhook is created then.
-                $response['message'] =  __('WooCommerce: API connection is not established', 'coinsnap-for-woocommerce');
-                Logger::debug($e->getMessage());
+                $response['message'] =  __('WooCommerce: API connection is not established', 'coinsnap-for-woocommerce').' ('.esc_html(CoinsnapApiHelper::apiErrorText($e)).')';
+                Logger::debug($e->getMessage().' '.CoinsnapApiHelper::apiReason($e), true);
             }
 
             $this->sendJsonResponse($response);

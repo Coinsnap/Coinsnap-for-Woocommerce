@@ -51,6 +51,34 @@ class CoinsnapApiHelper {
         }
     }
     
+    // The payment server's own reason for refusing a call (the "message" of its error reply), as plain text
+    // of at most 200 characters; '' when there is none. For the log and for wp-admin only, never for buyers.
+    public static function apiReason(\Throwable $e): string {
+        if (!($e instanceof \Coinsnap\Exception\RequestException) || !method_exists($e, 'getResponseBody')) {
+            return '';
+        }
+        $data = json_decode(html_entity_decode((string) $e->getResponseBody(), ENT_QUOTES), true);
+        if (!is_array($data)) {
+            return '';
+        }
+        $reason = $data['message'] ?? ($data['errors'][0]['message'] ?? ($data['error'] ?? ($data[0]['message'] ?? '')));
+        if (!is_string($reason)) {
+            return '';
+        }
+        $reason = trim((string) preg_replace('/\s+/', ' ', wp_strip_all_tags($reason)));
+        return function_exists('mb_substr') ? mb_substr($reason, 0, 200) : substr($reason, 0, 200);
+    }
+
+    // "HTTP 400: Webhook URL must be a valid HTTPS URL." for a refused call; a fixed text when the server
+    // could not be reached. Contains no key, secret or request data.
+    public static function apiErrorText(\Throwable $e): string {
+        if (!($e instanceof \Coinsnap\Exception\RequestException)) {
+            return __('the payment server could not be reached', 'coinsnap-for-woocommerce');
+        }
+        $reason = self::apiReason($e);
+        return 'HTTP ' . (int) $e->getCode() . ($reason !== '' ? ': ' . $reason : '');
+    }
+
     public static function checkApiConnection(string $apiUrl = null,string $storeId = null,string $apiKey = null): bool {
         $config = [];
 
