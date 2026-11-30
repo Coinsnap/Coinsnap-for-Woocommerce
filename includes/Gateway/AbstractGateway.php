@@ -990,7 +990,8 @@ abstract class AbstractGateway extends \WC_Payment_Gateway {
                     return $invoice;
                 }
                 catch ( \Throwable $e ) {
-                    Logger::debug( $e->getMessage(), true );
+                    // Status and the API's reason go to the log; the buyer keeps the generic message.
+                    Logger::debug( 'Invoice creation failed: ' . $e->getMessage() . ' ' . \Coinsnap\WC\Helper\CoinsnapApiHelper::apiReason($e), true );
                 }
             }
             

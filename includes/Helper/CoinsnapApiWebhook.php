@@ -15,6 +15,9 @@ class CoinsnapApiWebhook {
     private const LEGACY_OPTION = 'coinsnap_webhook';
     private const ROTATED_FLAG = 'coinsnap_wc_webhook_rotated';
 
+    // Why registerWebhook() last failed, as plain text for wp-admin ('' if it did not fail).
+    public static $lastError = '';
+
     // This plugin's webhook (id, secret, url), falling back to the pre-rotation option.
     public static function getStored() {
         $stored = get_option(self::OPTION);
@@ -73,7 +76,7 @@ class CoinsnapApiWebhook {
             $old = self::getStored();
             if (!self::registerWebhook($config['url'], $config['api_key'], (string) $config['store_id'])) {
                 set_transient(self::ROTATE_WAIT, 1, HOUR_IN_SECONDS);
-                update_option(self::ROTATE_ERROR, self::rotationErrorMessage($config), false);
+                update_option(self::ROTATE_ERROR, self::rotationErrorMessage($config) . (self::$lastError !== '' ? ' (' . esc_html(self::$lastError) . ')' : ''), false);
                 return false;
             }
             if (is_array($old) && !empty($old['id'])) {
@@ -142,7 +145,7 @@ class CoinsnapApiWebhook {
         $storedWebhook = self::getStored();
         $isWebhook = false;
 
-        foreach ($whClient->getWebhooks($storeId) as $webhook) {
+        foreach (self::listWebhooks($whClient, $apiUrl, $storeId) as $webhook) {
             if (strpos( $webhook->getData()['url'], WC()->api_request_url( 'coinsnap' ) ) === false) {
                 continue;
             }
@@ -161,10 +164,26 @@ class CoinsnapApiWebhook {
         return $isWebhook;
     }
 
+    // Coinsnap answers the webhook list of a store without webhooks with 400 {"message":"No webhooks found."},
+    // not with an empty list. Only that reply means "no webhooks"; every other error stays an error.
+    private static function listWebhooks(Webhook $whClient, string $apiUrl, string $storeId): array {
+        try {
+            return $whClient->getWebhooks($storeId);
+        } catch (\Coinsnap\Exception\RequestException $e) {
+            $body = method_exists($e, 'getResponseBody') ? (string) $e->getResponseBody() : '';
+            $isCoinsnap = rtrim($apiUrl, '/') === rtrim(COINSNAP_SERVER_URL, '/');
+            if ($isCoinsnap && (int) $e->getCode() === 400 && stripos($body . ' ' . $e->getMessage(), 'No webhooks found') !== false) {
+                return [];
+            }
+            throw $e;
+        }
+    }
+
 	/**
 	 * Register a webhook on Coinsnap and store it locally.
 	 */
 	public static function registerWebhook(string $apiUrl, $apiKey, $storeId): ?WebhookResult {
+		self::$lastError = '';
 		try {
 			$whClient = new Webhook( $apiUrl, $apiKey );
                         $webhook_events = (get_option('coinsnap_provider')==='btcpay')? self::BTCPAY_WEBHOOK_EVENTS : self::COINSNAP_WEBHOOK_EVENTS;
@@ -192,7 +211,9 @@ class CoinsnapApiWebhook {
 			return $webhook;
                         
 		} catch (\Throwable $e) {
-			Logger::debug('Error creating a new webhook on Coinsnap instance: ' . $e->getMessage());
+			// The API says why (not HTTPS, not reachable, webhook limit): keep it for the admin and the log.
+			self::$lastError = CoinsnapApiHelper::apiErrorText($e);
+			Logger::debug('Error creating a new webhook on Coinsnap instance: ' . self::$lastError, true);
 		}
 
 		return null;
