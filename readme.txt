@@ -4,7 +4,7 @@ Tags: bitcoin, lightning, woocommerce, bitcoin payments, btcpay server
 Requires at least: 6.0
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.8.0
+Stable tag: 1.8.1
 License: GPLv2
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -358,7 +358,15 @@ Use the support area in your Coinsnap merchant account or visit the official Coi
 * Added: Deleting the plugin removes its settings, API keys, webhook secret and data table.
 * Removed: Wildcard CORS header, unused code and a debug alert on the checkout page.
 
+= 1.8.1 :: 2026-12-01 =
+* Fix: A new Coinsnap store that has no webhook yet can be connected. In 1.8.0, saving the settings showed "Could not connect with this API key", the status showed "API connection is not established", no webhook was registered and paid orders stayed "Pending payment".
+* Fix: When the payment server refuses the webhook or the connection, the settings notice, the connection status and the webhook renewal notice show its status and reason, for example "HTTP 400: Webhook URL must be a valid HTTPS URL." The reason for a refused webhook or invoice is also written to the log, without API keys or webhook secrets. Buyers still see only a general message.
+* Fix: Coinsnap payments no longer need the CoinGecko exchange rates service. Before, buyers could not pay and the connection check failed when that service was down or limited requests. With BTCPay Server the rates are still loaded.
+
 == Upgrade Notice ==
 
 = 1.8.0 =
 Security release. Please update. If your shop ever ran version 1.4.2 or older, delete old coinsnap-for-woocommerce log files and check orders marked as paid against your Coinsnap or BTCPay Server invoices.
+
+= 1.8.1 =
+Fixes connecting a new Coinsnap store. If orders paid with 1.8.0 stayed "Pending payment", open the Coinsnap settings once after updating so the webhook is registered, then use "Check payment status" on those orders.
