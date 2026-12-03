@@ -9,7 +9,7 @@
  * Domain Path:     /languages
  * Version:         1.8.1
  * Requires PHP:    7.4
- * Tested up to:    6.9
+ * Tested up to:    7.1.5
  * Requires at least: 6.0
  * Requires Plugins: woocommerce
  * WC requires at least: 6.0
