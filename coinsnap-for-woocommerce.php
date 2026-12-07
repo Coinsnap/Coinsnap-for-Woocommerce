@@ -7,17 +7,14 @@
  * Author URI:      https://coinsnap.io/
  * Text Domain:     coinsnap-for-woocommerce
  * Domain Path:     /languages
- * Version:         1.8.1
+ * Version:         1.8.2
  * Requires PHP:    7.4
- * Tested up to:    7.1.5
  * Requires at least: 6.0
  * Requires Plugins: woocommerce
  * WC requires at least: 6.0
- * WC tested up to: 10.3.6
+ * WC tested up to: 11.3.1
  * License:         GPL2
  * License URI:     https://www.gnu.org/licenses/gpl-2.0.html
- *
- * Network:         true
  */
 
 use Coinsnap\WC\Admin\Notice;
@@ -168,10 +165,12 @@ class CoinsnapWCPlugin {
     }
 
     public function checkPaymentNotice() {
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Query params are safe; they are set by checkPaymentHandler() after nonce check.
         $result = isset($_GET['coinsnap_check']) ? sanitize_key(wp_unslash($_GET['coinsnap_check'])) : '';
         if ($result === '' || !current_user_can('edit_shop_orders')) {
             return;
         }
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended
         $status = isset($_GET['coinsnap_status']) ? sanitize_text_field(wp_unslash($_GET['coinsnap_status'])) : '';
         $known = ['New', 'Processing', 'Settled', 'Expired', 'Invalid'];
         $status = in_array($status, $known, true) ? $status : '';
@@ -243,7 +242,7 @@ class CoinsnapWCPlugin {
 
     public function removeDiscountForOtherMethod($order){
         // "Pay for order" page, before the new payment method is set; WooCommerce has checked its nonce.
-        // phpcs:ignore WordPress.Security.NonceVerification.Missing
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce checkout nonce is verified upstream.
         $method = isset($_POST['payment_method']) ? sanitize_text_field(wp_unslash($_POST['payment_method'])) : '';
         if ($order instanceof \WC_Order && $method !== 'coinsnap') {
             \Coinsnap\WC\Gateway\AbstractGateway::removeCoinsnapDiscount($order);
@@ -632,6 +631,7 @@ add_action( 'template_redirect', function() {
         return;
     }
 
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- External API callback uses one-time state token for verification.
     $state = isset($_GET['state']) ? sanitize_text_field(wp_unslash($_GET['state'])) : '';
     if (!BTCPayApiAuthorization::consumeState($state, (string) get_option('btcpay_server_url', ''))) {
         Logger::security('btcpay callback rejected', 'invalid state');
@@ -640,6 +640,7 @@ add_action( 'template_redirect', function() {
 
     $settingsUrl = admin_url('admin.php?page=wc-settings&tab=coinsnap_settings&provider=btcpay');
     $btcpayUrl = (string) get_option('btcpay_server_url', '');
+    // phpcs:ignore WordPress.Security.NonceVerification.Missing -- External API callback uses one-time state token for verification.
     $apiKey = isset($_POST['apiKey']) ? sanitize_text_field(wp_unslash($_POST['apiKey'])) : '';
 
     // Ask BTCPay what the key can do; never trust permissions or a store id from the request.

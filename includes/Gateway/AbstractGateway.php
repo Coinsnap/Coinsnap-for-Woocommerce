@@ -522,14 +522,18 @@ abstract class AbstractGateway extends \WC_Payment_Gateway {
 
 		$apiInvoiceId = (string) ($invoice->getData()['id'] ?? '');
 		$orders = $apiInvoiceId === '' ? [] : wc_get_orders([
+			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Necessary lookup of order by Coinsnap invoice ID; limited to 2 results.
 			'meta_key' => 'Coinsnap_id',
+			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- Necessary lookup of order by Coinsnap invoice ID; limited to 2 results.
 			'meta_value' => $apiInvoiceId,
 			'limit' => 2,
 		]);
 		// An earlier invoice of the order (the customer retried checkout, then paid the first one).
 		if ($orders === [] && $apiInvoiceId !== '') {
 			$orders = wc_get_orders([
+				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Fallback lookup by invoice reference; limited to 2 results.
 				'meta_key' => 'Coinsnap_invoice_ref',
+				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- Fallback lookup by invoice reference; limited to 2 results.
 				'meta_value' => $apiInvoiceId,
 				'limit' => 2,
 			]);
@@ -669,7 +673,9 @@ abstract class AbstractGateway extends \WC_Payment_Gateway {
 	protected function markInvoiceProcessed(string $invoiceId, \WC_Order $order): bool {
 		global $wpdb;
 		$table = $wpdb->prefix . 'coinsnap_wc_processed';
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Per-invoice operation; table name is from safe $wpdb->prefix and cannot be parameterized.
 		$inserted = $wpdb->query($wpdb->prepare(
+			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Table name is from $wpdb->prefix and cannot be parameterized.
 			"INSERT IGNORE INTO {$table} (invoice_id, order_id, created_at) VALUES (%s, %d, %s)",
 			$invoiceId, $order->get_id(), current_time('mysql', true)
 		));
@@ -682,6 +688,7 @@ abstract class AbstractGateway extends \WC_Payment_Gateway {
 
 	protected function unmarkInvoiceProcessed(string $invoiceId): void {
 		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Per-invoice cleanup operation; caching is not practical.
 		$wpdb->query($wpdb->prepare("DELETE FROM {$wpdb->prefix}coinsnap_wc_processed WHERE invoice_id = %s", $invoiceId));
 	}
 

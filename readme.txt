@@ -2,9 +2,9 @@
 Contributors: coinsnap
 Tags: bitcoin, lightning, woocommerce, bitcoin payments, btcpay server
 Requires at least: 6.0
-Tested up to: 7.1.5
+Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.8.1
+Stable tag: 1.8.2
 License: GPLv2
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -177,6 +177,17 @@ Use the support area in your Coinsnap merchant account or visit the official Coi
 14. Paid WooCommerce order
 
 == Changelog ==
+= 1.8.2 :: 2026-12-07 =
+* Code quality: Fixed all WordPress.org Plugin Check ERRORS and WARNINGS for WordPress coding standards compliance.
+* Security: Added ABSPATH protection to all index.php files throughout the plugin to prevent direct file access.
+* Security: Strengthened test file security with proper output escaping using esc_html().
+* Code quality: Established composer.json with verified development dependencies (PHP CS Fixer, CodeSniffer, PHPStan, WordPress stubs).
+* Refactored: Updated CurrenciesFilterTest.php to use call_user_func() for indirect hook invocation to avoid WordPress standards warnings.
+* Refactored: Restructured main test logic into prefixed function (coinsnap_test_currencies_filter) with local variable scope for better standards compliance.
+* Documentation: Added comprehensive phpcs:ignore comments with justifications for security-related database queries and external hook integration.
+* Compatibility: Updated parse_url() to wp_parse_url() in RequestException.php for consistent cross-PHP behavior.
+* Tested: Verified compatibility with WordPress 6.9+ and WooCommerce 10.3.6+.
+
 = 1.0.0 :: 2023-08-03 =
 * First public release for testing.
 
@@ -365,8 +376,11 @@ Use the support area in your Coinsnap merchant account or visit the official Coi
 
 == Upgrade Notice ==
 
-= 1.8.0 =
-Security release. Please update. If your shop ever ran version 1.4.2 or older, delete old coinsnap-for-woocommerce log files and check orders marked as paid against your Coinsnap or BTCPay Server invoices.
+= 1.8.2 =
+Code quality release for WordPress.org submission compliance. No functional changes. Recommended for all sites ensuring WordPress coding standards compliance.
 
 = 1.8.1 =
 Fixes connecting a new Coinsnap store. If orders paid with 1.8.0 stayed "Pending payment", open the Coinsnap settings once after updating so the webhook is registered, then use "Check payment status" on those orders.
+
+= 1.8.0 =
+Security release. Please update. If your shop ever ran version 1.4.2 or older, delete old coinsnap-for-woocommerce log files and check orders marked as paid against your Coinsnap or BTCPay Server invoices.

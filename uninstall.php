@@ -32,6 +32,7 @@ function coinsnap_wc_uninstall_site(): void {
 }
 
 if ( is_multisite() ) {
+	// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Uninstall script loop variable; only runs once during plugin deletion.
 	foreach ( get_sites( [ 'fields' => 'ids', 'number' => 0 ] ) as $siteId ) {
 		switch_to_blog( (int) $siteId );
 		coinsnap_wc_uninstall_site();
