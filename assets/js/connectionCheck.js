@@ -9,10 +9,10 @@ jQuery(function ($) {
         connectionCheckElement = '#jp-admin-notices';
     }
     
-    let ajaxurl = coinsnap_ajax.ajax_url;
+    let ajaxurl = coinsnapwc_ajax.ajax_url;
     let data = {
 	action: 'coinsnapwc_connection_handler',
-        _wpnonce: coinsnap_ajax.nonce
+        _wpnonce: coinsnapwc_ajax.nonce
     };
 
     jQuery.post( ajaxurl, data, function( response ){
