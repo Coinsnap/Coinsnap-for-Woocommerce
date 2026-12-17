@@ -2,7 +2,7 @@
 Contributors: coinsnap
 Tags: bitcoin, lightning, woocommerce, bitcoin payments, btcpay server
 Requires at least: 6.0
-Tested up to: 6.9
+Tested up to: 7.2
 Requires PHP: 7.4
 Stable tag: 1.8.1
 License: GPLv2
