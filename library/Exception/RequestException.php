@@ -14,7 +14,7 @@ class RequestException extends CSException {
     public function __construct(string $method, string $url, int $status, string $body){
         $this->responseBody = $body;
         // Host only: the path holds store and invoice IDs.
-        parent::__construct('Error during ' . $method . ' to ' . (parse_url($url, PHP_URL_HOST) ?: 'the payment server') . '. Got response (' . $status . ').', $status);
+        parent::__construct('Error during ' . $method . ' to ' . (wp_parse_url($url, PHP_URL_HOST) ?: 'the payment server') . '. Got response (' . $status . ').', $status);
     }
 
     public function getResponseBody(): string {
