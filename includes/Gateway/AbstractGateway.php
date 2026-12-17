@@ -487,7 +487,7 @@ abstract class AbstractGateway extends \WC_Payment_Gateway {
 			// A correctly signed but old Coinsnap webhook is a replay: log it under its own reason.
 			$secret = is_array($this->apiHelper->webhook) ? (string) ($this->apiHelper->webhook['secret'] ?? '') : '';
 			$stale = get_option('coinsnap_provider') !== 'btcpay' && $secret !== '' && $rawPostData !== ''
-				&& \Coinsnap\Client\Webhook::isTimestampedSignatureValid($rawPostData, (string) ($headers['x-coinsnap-signature'] ?? ''), $secret, PHP_INT_MAX);
+				&& \Coinsnap\WC\Helper\WebhookSignature::isTimestampedValid($rawPostData, (string) ($headers['x-coinsnap-signature'] ?? ''), $secret, PHP_INT_MAX);
 			Logger::security('webhook rejected', $stale ? 'stale timestamp' : 'bad signature');
 			$this->webhookReply(401, 'Unauthorized');
 		}

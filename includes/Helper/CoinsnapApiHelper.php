@@ -193,7 +193,7 @@ class CoinsnapApiHelper {
                 return Webhook::isIncomingWebhookRequestValid($requestData, (string) ($headers['btcpay-sig'] ?? ''), $secret);
             }
             // Only the timestamped header: the old X-Coinsnap-Sig has no time in it, so a captured webhook could be replayed forever.
-            return Webhook::isTimestampedSignatureValid($requestData, (string) ($headers['x-coinsnap-signature'] ?? ''), $secret);
+            return WebhookSignature::isTimestampedValid($requestData, (string) ($headers['x-coinsnap-signature'] ?? ''), $secret);
 	}
 
 	//  Checks if the provided API config already exists in options table.
