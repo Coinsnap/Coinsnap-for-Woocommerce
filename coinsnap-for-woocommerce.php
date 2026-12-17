@@ -57,7 +57,7 @@ class CoinsnapWCPlugin {
             add_action( 'admin_init', [ Notice::class, 'showFlash' ] );
             add_action( 'admin_init', [ CoinsnapApiWebhook::class, 'maybeRotateWebhook' ] );
             add_action( 'admin_enqueue_scripts', [ $this, 'connectionScriptsLoader' ] );
-            add_action( 'wp_ajax_coinsnap_connection_handler', [$this, 'coinsnapConnectionHandler'] );
+            add_action( 'wp_ajax_coinsnapwc_connection_handler', [$this, 'coinsnapConnectionHandler'] );
             add_action( 'wp_ajax_btcpay_server_apiurl_handler', [$this, 'btcpayApiUrlHandler'] );
             add_action( 'admin_post_coinsnap_check_payment', [$this, 'checkPaymentHandler'] );
             add_action( 'admin_notices', [$this, 'checkPaymentNotice'] );
