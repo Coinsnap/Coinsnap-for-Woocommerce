@@ -57,7 +57,7 @@ class CoinsnapWCPlugin {
             add_action( 'admin_init', [ Notice::class, 'showFlash' ] );
             add_action( 'admin_init', [ CoinsnapApiWebhook::class, 'maybeRotateWebhook' ] );
             add_action( 'admin_enqueue_scripts', [ $this, 'connectionScriptsLoader' ] );
-            add_action( 'wp_ajax_coinsnap_connection_handler', [$this, 'coinsnapConnectionHandler'] );
+            add_action( 'wp_ajax_coinsnapwc_connection_handler', [$this, 'coinsnapConnectionHandler'] );
             add_action( 'wp_ajax_btcpay_server_apiurl_handler', [$this, 'btcpayApiUrlHandler'] );
             add_action( 'admin_post_coinsnap_check_payment', [$this, 'checkPaymentHandler'] );
             add_action( 'admin_notices', [$this, 'checkPaymentNotice'] );
@@ -265,10 +265,10 @@ class CoinsnapWCPlugin {
     public function connectionScriptsLoader(){
         wp_register_style('coinsnap-backend-style', plugins_url('assets/css/coinsnap-backend-style.css',__FILE__),array(),COINSNAP_WC_VERSION);
         wp_enqueue_style('coinsnap-backend-style');
-        wp_enqueue_script('coinsnap-admin-fields',plugin_dir_url( __FILE__ ) . 'assets/js/adminFields.js',[ 'jquery' ],COINSNAP_WC_VERSION,true);
-        wp_enqueue_script('coinsnap-connection-check',plugin_dir_url( __FILE__ ) . 'assets/js/connectionCheck.js',[ 'jquery' ],COINSNAP_WC_VERSION,true);
+        wp_enqueue_script('coinsnapwc-admin-fields',plugin_dir_url( __FILE__ ) . 'assets/js/adminFields.js',[ 'jquery' ],COINSNAP_WC_VERSION,true);
+        wp_enqueue_script('coinsnapwc-connection-check',plugin_dir_url( __FILE__ ) . 'assets/js/connectionCheck.js',[ 'jquery' ],COINSNAP_WC_VERSION,true);
         
-        wp_localize_script('coinsnap-connection-check', 'coinsnap_ajax', array(
+        wp_localize_script('coinsnapwc-connection-check', 'coinsnapwc_ajax', array(
           'ajax_url' => admin_url('admin-ajax.php'),
           'nonce'  => wp_create_nonce( 'coinsnap-admin-nonce' ),
         ));
@@ -440,7 +440,7 @@ class CoinsnapWCPlugin {
             
             wp_enqueue_script('coinsnap-woocommerce-checkout',plugin_dir_url( __FILE__ ) . 'assets/js/coinsnap-woocommerce-checkout.js',[ 'jquery' ],COINSNAP_WC_VERSION,true);
         
-            wp_localize_script('coinsnap-woocommerce-checkout', 'coinsnap_ajax', array(
+            wp_localize_script('coinsnap-woocommerce-checkout', 'coinsnapwc_ajax', array(
               'ajax_url' => admin_url('admin-ajax.php'),
               'nonce'  => wp_create_nonce( 'coinsnap-ajax-nonce' ),
             ));

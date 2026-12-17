@@ -1064,6 +1064,8 @@ abstract class AbstractGateway extends \WC_Payment_Gateway {
                 'shippingTotal'  => (float) $order->get_shipping_total() > 0 ? (float) $order->get_shipping_total() : null,
                 'platform'       => 'woocommerce',
                 'pluginVersion'  => COINSNAP_WC_VERSION,
+                'plugin' => 'coinsnap-for-woocommerce',
+                'wpVersion' => get_bloginfo('version'),
                 'language'       => function_exists( 'determine_locale' ) ? determine_locale() : get_locale(),
             ] );
 	}

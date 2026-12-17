@@ -10,10 +10,10 @@ jQuery(document).ready(function ($) {
             let checkoutElement = ($('input[value="coinsnap"]').length > 0)? $('input[value="coinsnap"] + div span.wc-block-components-payment-method-label') : null;
             
 
-            let ajaxurl = coinsnap_ajax.ajax_url;
+            let ajaxurl = coinsnapwc_ajax.ajax_url;
             let data = {
                 action: 'coinsnap_checkout',
-                _wpnonce: coinsnap_ajax.nonce
+                _wpnonce: coinsnapwc_ajax.nonce
             };
 
             jQuery.post( ajaxurl, data, function( response ){
