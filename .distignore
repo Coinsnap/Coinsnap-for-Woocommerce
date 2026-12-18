@@ -1,0 +1,9 @@
+# Left out of the release package (the zip that goes to WordPress.org).
+# Nothing in the plugin reads these at runtime. vendor/ stays in.
+.git*
+.distignore
+/.wordpress-org/
+/tests/
+/docs/
+/README.md
+/MAINTENANCE.md
